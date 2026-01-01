@@ -1,0 +1,95 @@
+-- ESP MIDDLE VERSION (Paste OR Loadstring Ready)
+
+if getgenv().ESP_LOADED then return end
+getgenv().ESP_LOADED = true
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local LP = Players.LocalPlayer
+
+getgenv().ESP_ENABLED = true
+
+local HIGHLIGHT_COLOR = Color3.fromRGB(255, 0, 0)
+local NAME_COLOR = Color3.fromRGB(255, 255, 255)
+
+local function clear(character)
+	for _, v in ipairs(character:GetChildren()) do
+		if v.Name == "ESP_Highlight" or v.Name == "ESP_Name" then
+			v:Destroy()
+		end
+	end
+end
+
+local function apply(player)
+	if player == LP then return end
+	if not player.Character then return end
+
+	local char = player.Character
+	clear(char)
+
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	local h = Instance.new("Highlight")
+	h.Name = "ESP_Highlight"
+	h.FillColor = HIGHLIGHT_COLOR
+	h.OutlineColor = Color3.new(1,1,1)
+	h.FillTransparency = 0.5
+	h.Parent = char
+
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "ESP_Name"
+	gui.Size = UDim2.new(0, 200, 0, 40)
+	gui.StudsOffset = Vector3.new(0, 3, 0)
+	gui.AlwaysOnTop = true
+	gui.Parent = hrp
+
+	local txt = Instance.new("TextLabel")
+	txt.BackgroundTransparency = 1
+	txt.Size = UDim2.new(1,0,1,0)
+	txt.Text = player.Name
+	txt.TextScaled = true
+	txt.Font = Enum.Font.GothamBold
+	txt.TextColor3 = NAME_COLOR
+	txt.TextStrokeTransparency = 0
+	txt.Parent = gui
+end
+
+local function refresh()
+	for _, p in ipairs(Players:GetPlayers()) do
+		if getgenv().ESP_ENABLED then
+			apply(p)
+		elseif p.Character then
+			clear(p.Character)
+		end
+	end
+end
+
+for _, p in ipairs(Players:GetPlayers()) do
+	p.CharacterAdded:Connect(function()
+		task.wait(1)
+		if getgenv().ESP_ENABLED then
+			apply(p)
+		end
+	end)
+end
+
+Players.PlayerAdded:Connect(function(p)
+	p.CharacterAdded:Connect(function()
+		task.wait(1)
+		if getgenv().ESP_ENABLED then
+			apply(p)
+		end
+	end)
+end)
+
+UIS.InputBegan:Connect(function(i,gp)
+	if gp then return end
+	if i.KeyCode == Enum.KeyCode.E then
+		getgenv().ESP_ENABLED = not getgenv().ESP_ENABLED
+		refresh()
+	end
+end)
+
+task.wait(1)
+refresh()
